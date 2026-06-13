@@ -1,5 +1,5 @@
 //este archivo contiene todas las funciones en la que intervienen los datos
-//funciones que efectivamente desarrollan el CRUD (Create, read, update, delete) de los datos involucrados
+//funciones que efectivamente resuelven el CRUD (Create, read, update, delete) de los datos involucrados
 //en este caso los almacenados en el localStorage
 
 //1- funcion agregarPersona
@@ -36,44 +36,20 @@ const mostrarPersonas = (array) => {
 
     if (array) {
         array.forEach(p => {
-            const card = document.createElement("div")
-            card.className = "persona"
-            card.innerHTML = `        
+
+            contenedorPersonas.innerHTML += `
+            <div class="persona">        
                     <div class="info">
                         <p>Nombre: ${p.nombre}</p>
                         <p>Edad: ${p.edad}</p>
                         <p>Dni: ${p.dni}</p>
                     </div>
                     <div class="botones">
-                        <button class="btn-modificar">Modificar</button>
-                        <button class="btn-eliminar">Eliminar</button>
+                        <button class="btn-modificar" onclick="mostrarformModificar('${p.nombre}', ${p.edad},  ${p.dni})">Modificar</button>
+                        <button class="btn-eliminar" onclick="eliminarPersona(${p.dni})">Eliminar</button>
                     </div>
-                    
-        `
-            //Agrego la persona al contenedorPersonas
-            contenedorPersonas.appendChild(card)
-
-            //eventos dentro de card
-            //mostrar formulario modificar datos
-            card.querySelector('.btn-modificar').onclick = () => {
-                mostrarformEModificar(p.nombre, p.edad, p.dni)
-                // document.querySelector('#form-modificar').style.display = 'block'
-            }
-
-            //ocultar formulario modificar datos
-            //solo si el formulario esta abierto se espera el evento onclick del boton cerrar
-            const btn_cerrar_modif = card.querySelector('.btn-cerrar-modif')
-            if (btn_cerrar_modif) {
-                btn_cerrar_modif.onclick = () => {
-                    card.querySelector('#form-modificar').style.display = 'none'                  
-                }
-            }
-
-            const btn_eliminar = card.querySelector('.btn-eliminar').onclick = () => {
-                if (confirm('Seguro desea eliminar este registro?')) {
-                    eliminarPersona(p.dni)
-                }
-            }
+            </div>                    
+        `       
         })
 
     }
@@ -81,9 +57,8 @@ const mostrarPersonas = (array) => {
 
 //3- funcion para buscar Personas por nombre o dni
 const buscarPersonas = (nombre, dni) => {
-
-    //recupera del localStorage el array con los datos guardados, si no existe crea un array vacio
-    let personas = JSON.parse(localStorage.getItem("personas"))
+    //recuperamos del localStorage el array con los datos guardados
+    personas = JSON.parse(localStorage.getItem("personas"))
 
     //filtramos las personas que cumplen con el criterio
     const personasEncontradas = personas.filter(p => p.nombre == nombre || p.dni == dni)
@@ -97,8 +72,9 @@ const buscarPersonas = (nombre, dni) => {
 }
 
 
-//4-funcion para eliminar un registro de persona segun el DNI
+//4-funcion para eliminar un registro de datos segun el DNI
 const eliminarPersona = (DNI) => {
+    if (confirm('Seguro desea eliminar este registro?')) {
     //recupera del localStorage el array con los datos guardados, si no existe crea un array vacio
     let personas = JSON.parse(localStorage.getItem("personas"))
 
@@ -116,11 +92,11 @@ const eliminarPersona = (DNI) => {
 
     //mensaje
     mostrarMensaje('Registro de Persona eliminado')
-
+    }
 }
 
 //5-funcion intermedia para modificar datos, carga datos guardados de una persona en el formulario y lo muestra
-const mostrarformEModificar = (nombreActual, edadActual, dni) => {
+const mostrarformModificar = (nombreActual, edadActual, dni) => {
     document.querySelector('#form-modificar').innerHTML = `
     <div class="cerrar"><button class="btn-cerrar-formModif">X</button></div>
                     <h3>Modificar datos persona DNI ${dni}</h3>
@@ -135,17 +111,17 @@ const mostrarformEModificar = (nombreActual, edadActual, dni) => {
 
 //6-funcion modificar Datos de una persona
 const modificarPersona = (nuevosDatosPersona) => {
-    //recupera del localStorage el array con los datos guardados, si no existe crea un array vacio
-    let personas = JSON.parse(localStorage.getItem("personas"))
+    //recuperamos del localStorage el array con los datos guardados
+    personas = JSON.parse(localStorage.getItem("personas"))
 
-    //busco el registro de la persona con el dni recibido
+    //buscamos el registro de la persona con el dni recibido
     const p = personas.find(p => p.dni == nuevosDatosPersona.dni)
 
-    //Modifico registro
+    //Modificamos registro
     p.nombre = nuevosDatosPersona.nombre
     p.edad = nuevosDatosPersona.edad
 
-    //guarda el array en el localStorage con las modificaciones
+    //guardamos el array en el localStorage con las modificaciones
     localStorage.setItem("personas", JSON.stringify(personas))
 
     //actualizamos listado de personas
